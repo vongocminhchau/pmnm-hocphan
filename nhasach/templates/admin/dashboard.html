@@ -1,0 +1,155 @@
+{% extends "admin/base.html" %}
+{% block title %}Tổng quan{% endblock %}
+
+{% block content %}
+<h4 class="mb-4">Tổng quan</h4>
+
+<!-- ═══ 4 THẺ THỐNG KÊ ═══ -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card stat-card books">
+            <div class="card-body">
+                <small class="text-muted">Đầu sách</small>
+                <h2 class="mb-0">{{ total_books }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card pending">
+            <div class="card-body">
+                <small class="text-muted">Đơn chờ xác nhận</small>
+                <h2 class="mb-0 text-warning">{{ pending_count }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card revenue">
+            <div class="card-body">
+                <small class="text-muted">Doanh thu tháng {{ now.month }}</small>
+                <h2 class="mb-0">{{ "{:,.0f}".format(monthly_revenue) }} đ</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card low">
+            <div class="card-body">
+                <small class="text-muted">Sắp hết hàng (≤ 5)</small>
+                <h2 class="mb-0 text-danger">{{ low_stock_count }}</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- ═══ ĐƠN HÀNG MỚI NHẤT ═══ -->
+    <div class="col-md-7">
+        <div class="card">
+            <div class="card-header fw-bold">Đơn hàng mới nhất</div>
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr><th>Mã</th><th>Khách hàng</th><th>Tổng tiền</th><th>Trạng thái</th></tr>
+                    </thead>
+                    <tbody>
+                    {% for order in recent_orders %}
+                    <tr>
+                        <td><a href="{{ url_for('admin.order_detail', order_id=order.id) }}">#{{ order.id }}</a></td>
+                        <td>{{ order.customer_name }}</td>
+                        <td>{{ "{:,.0f}".format(order.total) }} đ</td>
+                        <td>
+                            {% if order.status == 'Chờ xác nhận' %}
+                                <span class="badge bg-warning text-dark badge-status">{{ order.status }}</span>
+                            {% elif order.status == 'Đang giao' %}
+                                <span class="badge bg-info badge-status">{{ order.status }}</span>
+                            {% elif order.status == 'Hoàn tất' %}
+                                <span class="badge bg-success badge-status">{{ order.status }}</span>
+                            {% else %}
+                                <span class="badge bg-secondary badge-status">{{ order.status }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="4" class="text-center text-muted py-3">Chưa có đơn hàng</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% if recent_orders %}
+            <div class="card-footer">
+                <a href="{{ url_for('admin.orders') }}">Xem tất cả đơn hàng →</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- ═══ SÁCH SẮP HẾT HÀNG ═══ -->
+    <div class="col-md-5">
+        <div class="card">
+            <div class="card-header fw-bold">Sắp hết hàng (≤ 5)</div>
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr><th>Sách</th><th class="text-end">Tồn</th></tr>
+                    </thead>
+                    <tbody>
+                    {% for book in low_stock_books %}
+                    <tr>
+                        <td>
+                            <a href="{{ url_for('admin.book_edit', book_id=book.id) }}">
+                                {{ book.title }}
+                            </a>
+                        </td>
+                        <td class="text-end">
+                            <span class="{% if book.quantity == 0 %}text-danger fw-bold{% else %}text-warning{% endif %}">
+                                {{ book.quantity }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="2" class="text-center text-muted py-3">Không có</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% if low_stock_books %}
+            <div class="card-footer">
+                <a href="{{ url_for('admin.books', stock='low') }}">Nhập thêm sách →</a>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- ═══ BIỂU ĐỒ DOANH THU 7 NGÀY (tuỳ chọn) ═══ -->
+        <div class="card mt-3">
+            <div class="card-header fw-bold">Doanh thu 7 ngày</div>
+            <div class="card-body">
+                <canvas id="revenueChart" height="160"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script>
+const ctx = document.getElementById('revenueChart');
+new Chart(ctx, {
+    type: 'bar',
+    data: {
+        labels: {{ chart_labels | tojson }},
+        datasets: [{
+            label: 'Doanh thu (đ)',
+            data: {{ chart_data | tojson }},
+            backgroundColor: 'rgba(39, 174, 96, 0.6)',
+            borderColor: 'rgba(39, 174, 96, 1)',
+            borderWidth: 1
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true } }
+    }
+});
+</script>
+{% endblock %}

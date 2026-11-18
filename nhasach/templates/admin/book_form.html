@@ -1,0 +1,127 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ 'Sửa sách' if book else 'Thêm sách' }}{% endblock %}
+
+{% block content %}
+<!-- Breadcrumb -->
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('admin.books') }}">Sách</a></li>
+        <li class="breadcrumb-item active">{{ 'Sửa' if book else 'Thêm' }}</li>
+    </ol>
+</nav>
+
+<h4 class="mb-4">
+    {% if book %}Sửa sách: {{ book.title }}{% else %}Thêm sách mới{% endif %}
+</h4>
+
+<form method="post" enctype="multipart/form-data" novalidate>
+    {{ form.hidden_tag() }}
+
+    <div class="row">
+        <!-- CỘT TRÁI: form chính -->
+        <div class="col-md-7">
+            <!-- Tên sách -->
+            <div class="mb-3">
+                {{ form.title.label(class="form-label") }}
+                {{ form.title(class="form-control") }}
+                {% for err in form.title.errors %}
+                <div class="text-danger small">{{ err }}</div>
+                {% endfor %}
+            </div>
+
+            <!-- Tác giả -->
+            <div class="mb-3">
+                {{ form.author.label(class="form-label") }}
+                {{ form.author(class="form-control") }}
+                {% for err in form.author.errors %}
+                <div class="text-danger small">{{ err }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="row">
+                <!-- Danh mục -->
+                <div class="col-md-6 mb-3">
+                    {{ form.category_id.label(class="form-label") }}
+                    {{ form.category_id(class="form-select") }}
+                    {% for err in form.category_id.errors %}
+                    <div class="text-danger small">{{ err }}</div>
+                    {% endfor %}
+                </div>
+
+                <!-- Năm XB -->
+                <div class="col-md-6 mb-3">
+                    {{ form.publish_year.label(class="form-label") }}
+                    {{ form.publish_year(class="form-control") }}
+                    {% for err in form.publish_year.errors %}
+                    <div class="text-danger small">{{ err }}</div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- NXB -->
+            <div class="mb-3">
+                {{ form.publisher.label(class="form-label") }}
+                {{ form.publisher(class="form-control") }}
+            </div>
+
+            <div class="row">
+                <!-- Giá -->
+                <div class="col-md-6 mb-3">
+                    {{ form.price.label(class="form-label") }}
+                    {{ form.price(class="form-control") }}
+                    {% for err in form.price.errors %}
+                    <div class="text-danger small">{{ err }}</div>
+                    {% endfor %}
+                </div>
+
+                <!-- Tồn kho -->
+                <div class="col-md-6 mb-3">
+                    {{ form.quantity.label(class="form-label") }}
+                    {{ form.quantity(class="form-control") }}
+                    {% for err in form.quantity.errors %}
+                    <div class="text-danger small">{{ err }}</div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Mô tả -->
+            <div class="mb-3">
+                {{ form.description.label(class="form-label") }}
+                {{ form.description(class="form-control", rows=3) }}
+            </div>
+        </div>
+
+        <!-- CỘT PHẢI: ảnh bìa -->
+        <div class="col-md-5">
+            <label class="form-label">Ảnh bìa</label>
+            <div class="border rounded p-3 text-center mb-2"
+                 style="min-height: 200px; background: #f0f0f0;">
+                {% if book and book.image %}
+                <img src="{{ url_for('static', filename='img/books/' + book.image) }}"
+                     class="img-fluid" style="max-height: 200px;">
+                {% else %}
+                <div class="text-muted py-5">
+                    <i class="bi bi-image" style="font-size: 3rem;"></i>
+                    <p>Ảnh hiện tại</p>
+                </div>
+                {% endif %}
+            </div>
+
+            {{ form.image(class="form-control form-control-sm") }}
+            <small class="text-muted">
+                JPG, PNG, WEBP · tối đa 2 MB<br>
+                Không chọn: giữ ảnh cũ
+            </small>
+            {% for err in form.image.errors %}
+            <div class="text-danger small">{{ err }}</div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <hr>
+    <div class="d-flex gap-2">
+        {{ form.submit(class="btn btn-success") }}
+        <a href="{{ url_for('admin.books') }}" class="btn btn-secondary">Huỷ</a>
+    </div>
+</form>
+{% endblock %}

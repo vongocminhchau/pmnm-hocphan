@@ -1,0 +1,93 @@
+{% extends "admin/base.html" %}
+{% block title %}Danh mục sách{% endblock %}
+
+{% block content %}
+<h4 class="mb-4">Danh mục sách ({{ categories|length }})</h4>
+
+<div class="row">
+    <!-- ═══ BẢNG DANH MỤC bên trái ═══ -->
+    <div class="col-md-7">
+        <div class="card">
+        <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Tên danh mục</th>
+                    <th>Số sách</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for cat, book_count in categories %}
+            <tr>
+                <td>
+                    <a href="{{ url_for('admin.books', category=cat.id) }}"
+                       class="text-decoration-none">
+                        {{ cat.name }}
+                    </a>
+                </td>
+                <td>{{ book_count }}</td>
+                <td>
+                    <a href="{{ url_for('admin.categories', edit=cat.id) }}"
+                       class="btn btn-sm btn-outline-primary">Sửa</a>
+
+                    {% if book_count == 0 %}
+                    <form method="post"
+                          action="{{ url_for('admin.category_delete', cat_id=cat.id) }}"
+                          class="d-inline"
+                          onsubmit="return confirm('Xoá danh mục «{{ cat.name }}»?')">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button class="btn btn-sm btn-outline-danger">Xoá</button>
+                    </form>
+                    {% else %}
+                    <button class="btn btn-sm btn-outline-secondary" disabled
+                            title="Còn {{ book_count }} sách">Xoá</button>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="3" class="text-center text-muted py-3">Chưa có danh mục</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        </div>
+        </div>
+    </div>
+
+    <!-- ═══ FORM THÊM / SỬA bên phải ═══ -->
+    <div class="col-md-5">
+        <div class="card">
+            <div class="card-header fw-bold">
+                {% if editing %}Sửa danh mục{% else %}Thêm danh mục{% endif %}
+            </div>
+            <div class="card-body">
+                <form method="post"
+                      action="{% if editing %}{{ url_for('admin.category_edit', cat_id=editing.id) }}{% else %}{{ url_for('admin.category_add') }}{% endif %}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <div class="mb-3">
+                        <label class="form-label">Tên *</label>
+                        <input type="text" name="name" class="form-control"
+                               value="{{ editing.name if editing else '' }}" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Mô tả</label>
+                        <textarea name="description" class="form-control"
+                                  rows="3">{{ editing.description if editing and editing.description else '' }}</textarea>
+                    </div>
+
+                    <button class="btn btn-success w-100">
+                        {% if editing %}Cập nhật{% else %}+ Thêm{% endif %}
+                    </button>
+
+                    {% if editing %}
+                    <a href="{{ url_for('admin.categories') }}"
+                       class="btn btn-outline-secondary w-100 mt-2">Huỷ</a>
+                    {% endif %}
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
