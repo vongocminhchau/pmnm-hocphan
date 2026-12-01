@@ -90,7 +90,7 @@ def category_create():
 
         if not name:
             flash("Tên danh mục không được để trống.", "danger")
-            return render_template("categories/create.html")
+            return render_template("categories/form.html", is_edit=False)
 
         existing = db.session.scalar(
             db.select(Category).filter_by(name=name)
@@ -98,7 +98,7 @@ def category_create():
 
         if existing:
             flash("Tên danh mục đã tồn tại.", "warning")
-            return render_template("categories/create.html")
+            return render_template("categories/form.html", is_edit=False)
 
         category = Category(
             name=name,
@@ -115,7 +115,7 @@ def category_create():
             db.session.rollback()
             flash("Có lỗi xảy ra khi thêm danh mục.", "danger")
 
-    return render_template("categories/create.html")
+    return render_template("categories/form.html", is_edit=False)
 
 
 # ==============================
@@ -133,8 +133,9 @@ def category_edit(category_id):
         if not name:
             flash("Tên danh mục không được để trống.", "danger")
             return render_template(
-                "categories/edit.html",
-                category=category
+                "categories/form.html",
+                category=category,
+                is_edit=True
             )
 
         existing = db.session.scalar(
@@ -147,8 +148,9 @@ def category_edit(category_id):
         if existing:
             flash("Tên danh mục đã được sử dụng.", "warning")
             return render_template(
-                "categories/edit.html",
-                category=category
+                "categories/form.html",
+                category=category,
+                is_edit=True
             )
 
         category.name = name
@@ -164,8 +166,9 @@ def category_edit(category_id):
             flash("Có lỗi xảy ra khi cập nhật.", "danger")
 
     return render_template(
-        "categories/edit.html",
-        category=category
+        "categories/form.html",
+        category=category,
+        is_edit=True
     )
 
 
@@ -233,7 +236,7 @@ def book_create():
         if not title or not author:
             flash("Tên sách và tác giả không được để trống.", "danger")
             return render_template(
-                "books/create.html", categories=categories
+                "books/form.html", categories=categories, is_edit=False
             )
 
         try:
@@ -243,20 +246,20 @@ def book_create():
         except ValueError:
             flash("Năm xuất bản, số lượng hoặc danh mục không hợp lệ.", "danger")
             return render_template(
-                "books/create.html", categories=categories
+                "books/form.html", categories=categories, is_edit=False
             )
 
         if (publish_year is not None and publish_year <= 0) or quantity < 0:
             flash("Năm xuất bản phải lớn hơn 0 và số lượng không được âm.", "danger")
             return render_template(
-                "books/create.html", categories=categories
+                "books/form.html", categories=categories, is_edit=False
             )
 
         category = db.session.get(Category, category_id)
         if category is None:
             flash("Danh mục được chọn không tồn tại.", "danger")
             return render_template(
-                "books/create.html", categories=categories
+                "books/form.html", categories=categories, is_edit=False
             )
 
         book = Book(
@@ -277,7 +280,7 @@ def book_create():
             db.session.rollback()
             flash("Có lỗi xảy ra khi thêm sách.", "danger")
 
-    return render_template("books/create.html", categories=categories)
+    return render_template("books/form.html", categories=categories, is_edit=False)
 
 
 # ==============================
@@ -302,7 +305,7 @@ def book_edit(book_id):
         if not title or not author:
             flash("Tên sách và tác giả không được để trống.", "danger")
             return render_template(
-                "books/edit.html", book=book, categories=categories
+                "books/form.html", book=book, categories=categories, is_edit=True
             )
 
         try:
@@ -312,20 +315,20 @@ def book_edit(book_id):
         except ValueError:
             flash("Năm xuất bản, số lượng hoặc danh mục không hợp lệ.", "danger")
             return render_template(
-                "books/edit.html", book=book, categories=categories
+                "books/form.html", book=book, categories=categories, is_edit=True
             )
 
         if (publish_year is not None and publish_year <= 0) or quantity < 0:
             flash("Năm xuất bản phải lớn hơn 0 và số lượng không được âm.", "danger")
             return render_template(
-                "books/edit.html", book=book, categories=categories
+                "books/form.html", book=book, categories=categories, is_edit=True
             )
 
         category = db.session.get(Category, category_id)
         if category is None:
             flash("Danh mục được chọn không tồn tại.", "danger")
             return render_template(
-                "books/edit.html", book=book, categories=categories
+                "books/form.html", book=book, categories=categories, is_edit=True
             )
 
         book.title = title
@@ -344,7 +347,7 @@ def book_edit(book_id):
             flash("Có lỗi xảy ra khi cập nhật sách.", "danger")
 
     return render_template(
-        "books/edit.html", book=book, categories=categories
+        "books/form.html", book=book, categories=categories, is_edit=True
     )
 
 
