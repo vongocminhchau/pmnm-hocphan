@@ -3,12 +3,14 @@
 from flask import Flask, render_template, request, redirect, url_for, flash, abort
 from models import db, Category, Book
 from sqlalchemy import func
+from pathlib import Path
 
 app = Flask(__name__, instance_relative_config=True)
 
 # Cấu hình ứng dụng
 app.config["SECRET_KEY"] = "dev-secret-key"
-app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///book_manager.db"
+database_path = Path(__file__).resolve().parent / "instance" / "book_manager.db"
+app.config["SQLALCHEMY_DATABASE_URI"] = f"sqlite:///{database_path.as_posix()}"
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
 # Kết nối SQLAlchemy với Flask
