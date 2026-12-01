@@ -44,7 +44,7 @@ def delete_image(name, exclude_book_id=None):
 
 
 # ═══════════════════════════════════════════════════════
-# NOTE: [⑥ TỔNG QUAN (DASHBOARD)]  GET /admin/
+# [TỔNG QUAN (DASHBOARD)]  GET /admin/
 # ═══════════════════════════════════════════════════════
 @admin_bp.route("/")
 def dashboard():
@@ -74,8 +74,7 @@ def dashboard():
         db.select(Book).where(Book.quantity <= 5).order_by(Book.quantity)
     ).scalars().all()
 
-    # Doanh thu được ghi nhận vào ngày đơn chuyển sang Hoàn tất,
-    # không phải ngày khách tạo đơn.
+    # Doanh thu được ghi nhận vào ngày đơn chuyển sang Hoàn tất
     labels, data = [], []
     for i in range(6, -1, -1):
         day = (now - timedelta(days=i)).date()
@@ -101,7 +100,7 @@ def dashboard():
 
 
 # ═══════════════════════════════════════════════════════
-# NOTE: [⑦ QUẢN LÝ SÁCH]  GET /admin/books
+# [QUẢN LÝ SÁCH]  GET /admin/books
 # ═══════════════════════════════════════════════════════
 @admin_bp.route("/books")
 def books():
@@ -134,7 +133,7 @@ def books():
 
 
 # ═══════════════════════════════════════════════════════
-# NOTE: [⑧ THÊM SÁCH MỚI]  GET, POST /admin/books/new
+# [THÊM SÁCH MỚI]  GET, POST /admin/books/new
 # ═══════════════════════════════════════════════════════
 @admin_bp.route("/books/new", methods=["GET", "POST"])
 def book_new():
@@ -174,7 +173,7 @@ def book_new():
 
 
 # ═══════════════════════════════════════════════════════
-# NOTE: [⑧ SỬA SÁCH]  GET, POST /admin/books/<book_id>/edit
+# [SỬA SÁCH]  GET, POST /admin/books/<book_id>/edit
 # ═══════════════════════════════════════════════════════
 @admin_bp.route("/books/<int:book_id>/edit", methods=["GET", "POST"])
 def book_edit(book_id):
@@ -216,7 +215,7 @@ def book_edit(book_id):
     return render_template("admin/book_form.html", form=form, book=book)
 
 
-# NOTE: [⑦ XOÁ SÁCH]  POST /admin/books/<book_id>/delete
+# [XOÁ SÁCH]  POST /admin/books/<book_id>/delete
 @admin_bp.route("/books/<int:book_id>/delete", methods=["POST"])
 def book_delete(book_id):
     book = db.get_or_404(Book, book_id)
@@ -231,7 +230,7 @@ def book_delete(book_id):
 
 
 # ═══════════════════════════════════════════════════════
-# NOTE: [⑨ DANH MỤC SÁCH]  GET /admin/categories
+# [DANH MỤC SÁCH]  GET /admin/categories
 # ═══════════════════════════════════════════════════════
 @admin_bp.route("/categories")
 def categories():
@@ -245,7 +244,7 @@ def categories():
                            categories=cats, editing=editing)
 
 
-# NOTE: [⑨ THÊM DANH MỤC]  POST /admin/categories/add
+# [THÊM DANH MỤC]  POST /admin/categories/add
 @admin_bp.route("/categories/add", methods=["POST"])
 def category_add():
     name = request.form.get("name", "").strip()
@@ -264,7 +263,7 @@ def category_add():
     return redirect(url_for("admin.categories"))
 
 
-# NOTE: [⑨ SỬA DANH MỤC]  POST /admin/categories/<cat_id>/edit
+# [SỬA DANH MỤC]  POST /admin/categories/<cat_id>/edit
 @admin_bp.route("/categories/<int:cat_id>/edit", methods=["POST"])
 def category_edit(cat_id):
     cat = db.get_or_404(Category, cat_id)
@@ -285,7 +284,7 @@ def category_edit(cat_id):
     return redirect(url_for("admin.categories"))
 
 
-# NOTE: [⑨ XOÁ DANH MỤC]  POST /admin/categories/<cat_id>/delete
+# [XOÁ DANH MỤC]  POST /admin/categories/<cat_id>/delete
 @admin_bp.route("/categories/<int:cat_id>/delete", methods=["POST"])
 def category_delete(cat_id):
     cat = db.get_or_404(Category, cat_id)
@@ -301,7 +300,7 @@ def category_delete(cat_id):
 
 
 # ═══════════════════════════════════════════════════════
-# NOTE: [⑩ DANH SÁCH ĐƠN HÀNG]  GET /admin/orders
+# [DANH SÁCH ĐƠN HÀNG]  GET /admin/orders
 # ═══════════════════════════════════════════════════════
 @admin_bp.route("/orders")
 def orders():
@@ -344,7 +343,7 @@ def orders():
 
 
 # ═══════════════════════════════════════════════════════
-# NOTE: [⑪ CHI TIẾT ĐƠN HÀNG]  GET /admin/orders/<order_id>
+# [CHI TIẾT ĐƠN HÀNG]  GET /admin/orders/<order_id>
 # ═══════════════════════════════════════════════════════
 @admin_bp.route("/orders/<int:order_id>")
 def order_detail(order_id):
@@ -353,7 +352,7 @@ def order_detail(order_id):
                            transitions=VALID_TRANSITIONS.get(order.status, []))
 
 
-# NOTE: [⑪ CẬP NHẬT TRẠNG THÁI / HUỶ ĐƠN]  POST /admin/orders/<order_id>/status
+# [CẬP NHẬT TRẠNG THÁI / HUỶ ĐƠN]  POST /admin/orders/<order_id>/status
 @admin_bp.route("/orders/<int:order_id>/status", methods=["POST"])
 def order_status(order_id):
     order = db.get_or_404(Order, order_id)

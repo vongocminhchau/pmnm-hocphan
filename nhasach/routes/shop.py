@@ -22,7 +22,7 @@ def save_cart(cart):
 
 
 # ═══════════════════════════════════════════════════════
-# NOTE: [① DANH SÁCH SÁCH]  GET / hoặc /books
+# [DANH SÁCH SÁCH]  GET / hoặc /books
 # ═══════════════════════════════════════════════════════
 @shop_bp.route("/")
 @shop_bp.route("/books")
@@ -43,7 +43,7 @@ def book_list():
                            categories=cats, q=q, selected_cat=cat_id)
 
 
-# NOTE: [① THÊM NHANH VÀO GIỎ]  POST /cart/quick-add/<book_id>
+# [THÊM NHANH VÀO GIỎ]  POST /cart/quick-add/<book_id>
 @shop_bp.route("/cart/quick-add/<int:book_id>", methods=["POST"])
 def quick_add(book_id):
     book = db.get_or_404(Book, book_id)
@@ -62,7 +62,7 @@ def quick_add(book_id):
 
 
 # ═══════════════════════════════════════════════════════
-# NOTE: [② CHỌN SÁCH / CHI TIẾT SÁCH]  GET /books/<book_id>
+# [CHỌN SÁCH / CHI TIẾT SÁCH]  GET /books/<book_id>
 # ═══════════════════════════════════════════════════════
 @shop_bp.route("/books/<int:book_id>")
 def book_detail(book_id):
@@ -72,7 +72,7 @@ def book_detail(book_id):
                            in_cart=in_cart, max_add=book.quantity - in_cart)
 
 
-# NOTE: [② THÊM VÀO GIỎ TỪ CHI TIẾT]  POST /cart/add/<book_id>
+# [ THÊM VÀO GIỎ TỪ CHI TIẾT]  POST /cart/add/<book_id>
 @shop_bp.route("/cart/add/<int:book_id>", methods=["POST"])
 def add_to_cart(book_id):
     book = db.get_or_404(Book, book_id)
@@ -96,7 +96,7 @@ def add_to_cart(book_id):
 
 
 # ═══════════════════════════════════════════════════════
-# NOTE: [③ XEM GIỎ HÀNG]  GET /cart
+# [XEM GIỎ HÀNG]  GET /cart
 # ═══════════════════════════════════════════════════════
 @shop_bp.route("/cart")
 def cart_view():
@@ -114,7 +114,7 @@ def cart_view():
     return render_template("shop/cart.html", items=items, grand_total=total)
 
 
-# NOTE: [③ CẬP NHẬT SỐ LƯỢNG / XOÁ 1 SÁCH]  POST /cart/update/<book_id>
+# [CẬP NHẬT SỐ LƯỢNG / XOÁ 1 SÁCH]  POST /cart/update/<book_id>
 @shop_bp.route("/cart/update/<int:book_id>", methods=["POST"])
 def cart_update(book_id):
     action = request.form.get("action", "")
@@ -136,7 +136,7 @@ def cart_update(book_id):
     return redirect(url_for("shop.cart_view"))
 
 
-# NOTE: [③ XOÁ TOÀN BỘ GIỎ HÀNG]  POST /cart/clear
+# [ XOÁ TOÀN BỘ GIỎ HÀNG]  POST /cart/clear
 @shop_bp.route("/cart/clear", methods=["POST"])
 def cart_clear():
     session.pop("cart", None)
@@ -145,7 +145,7 @@ def cart_clear():
 
 
 # ═══════════════════════════════════════════════════════
-# NOTE: [④ THANH TOÁN / ĐẶT HÀNG]  GET, POST /checkout
+# [THANH TOÁN / ĐẶT HÀNG]  GET, POST /checkout
 # ═══════════════════════════════════════════════════════
 @shop_bp.route("/checkout", methods=["GET", "POST"])
 def checkout():
@@ -211,7 +211,7 @@ def checkout():
 
 
 # ═══════════════════════════════════════════════════════
-# NOTE: [⑤ ĐẶT HÀNG THÀNH CÔNG]  GET /orders/<order_id>
+# [ ĐẶT HÀNG THÀNH CÔNG]  GET /orders/<order_id>
 # ═══════════════════════════════════════════════════════
 @shop_bp.route("/orders/<int:order_id>")
 def order_success(order_id):
@@ -220,7 +220,7 @@ def order_success(order_id):
 
 
 # ═══════════════════════════════════════════════════════
-# NOTE: [DỮ LIỆU MẪU]  GET /seed
+# [DỮ LIỆU MẪU]  GET /seed
 # ═══════════════════════════════════════════════════════
 @shop_bp.route("/seed")
 def seed():
