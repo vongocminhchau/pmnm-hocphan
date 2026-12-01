@@ -14,7 +14,7 @@
         body { background: #f8f9fa; }
         .navbar-brand img { height: 28px; margin-right: .4rem; }
         .card-book { transition: box-shadow .2s; }
-        .card-book:hover { box-shadow: 0 .3rem .8rem rgba(0,0,0,.12); }
+        .card-book:hover { box-shadow: 0 .3rem .8rem rgba(117, 75, 218, 0.247); }
         .badge-cart { position: relative; top: -8px; left: -5px; font-size: .7rem; }
         .price { color: #198754; font-weight: 700; }
         .out-of-stock { opacity: .55; }
@@ -25,7 +25,7 @@
 <!-- ═══════ NAVBAR ═══════ -->
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
     <div class="container">
-        <a class="navbar-brand fw-bold" href="{{ url_for('book_list') }}">
+        <a class="navbar-brand fw-bold" href="{{ url_for('shop.book_list') }}">
             📚 Nhà sách Sông Hương
         </a>
 
@@ -37,20 +37,33 @@
         <div class="collapse navbar-collapse" id="mainNav">
             <ul class="navbar-nav me-auto">
                 <li class="nav-item">
-                    <a class="nav-link" href="{{ url_for('book_list') }}">Sách</a>
+                    <a class="nav-link" href="{{ url_for('shop.book_list') }}">Sách</a>
                 </li>
             </ul>
 
-            <!-- Badge giỏ hàng -->
-            <a class="btn btn-outline-light position-relative"
-               href="{{ url_for('cart_view') }}">
-                <i class="bi bi-cart3"></i> Giỏ hàng
-                {% if cart_count > 0 %}
-                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-success">
-                    {{ cart_count }}
-                </span>
-                {% endif %}
-            </a>
+            <div class="d-flex align-items-center gap-2">
+                <!-- Nút sang trang quản trị -->
+                <a class="btn btn-outline-warning position-relative"
+                   href="{{ url_for('admin.dashboard') }}">
+                    <i class="bi bi-gear"></i> Quản trị
+                    {% if pending_orders > 0 %}
+                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                        {{ pending_orders }}
+                    </span>
+                    {% endif %}
+                </a>
+
+                <!-- Badge giỏ hàng -->
+                <a class="btn btn-outline-light position-relative"
+                   href="{{ url_for('shop.cart_view') }}">
+                    <i class="bi bi-cart3"></i> Giỏ hàng
+                    {% if cart_count > 0 %}
+                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-warning text-dark">
+                        {{ cart_count }}
+                    </span>
+                    {% endif %}
+                </a>
+            </div>
         </div>
     </div>
 </nav>

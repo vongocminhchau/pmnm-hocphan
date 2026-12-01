@@ -6,7 +6,7 @@ from flask_wtf import FlaskForm
 from flask_wtf.file import FileField, FileAllowed
 from wtforms import (StringField, IntegerField, TextAreaField,
                       RadioField, SelectField, SubmitField)
-from wtforms.validators import (DataRequired, Length, Regexp,
+from wtforms.validators import (DataRequired, InputRequired, Length, Regexp,
                                  Email, Optional, NumberRange)
 
 
@@ -90,7 +90,7 @@ class BookForm(FlaskForm):
     quantity = IntegerField(
         "Tồn kho *",
         validators=[
-            DataRequired("Vui lòng nhập tồn kho."),
+            InputRequired("Vui lòng nhập tồn kho."),
             NumberRange(min=0, message="Tồn kho không âm.")
         ],
         default=0

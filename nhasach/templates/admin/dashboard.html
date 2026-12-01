@@ -122,7 +122,11 @@
         <div class="card mt-3">
             <div class="card-header fw-bold">Doanh thu 7 ngày</div>
             <div class="card-body">
+                {% if chart_data | sum == 0 %}
+                <p class="text-muted text-center mb-0 py-4">Chưa có doanh thu từ đơn hoàn tất trong 7 ngày gần nhất.</p>
+                {% else %}
                 <canvas id="revenueChart" height="160"></canvas>
+                {% endif %}
             </div>
         </div>
     </div>
@@ -131,6 +135,7 @@
 
 {% block scripts %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+{% if chart_data | sum > 0 %}
 <script>
 const ctx = document.getElementById('revenueChart');
 new Chart(ctx, {
@@ -147,9 +152,25 @@ new Chart(ctx, {
     },
     options: {
         responsive: true,
-        plugins: { legend: { display: false } },
-        scales: { y: { beginAtZero: true } }
+        scales: {
+            y: {
+                beginAtZero: true,
+                ticks: {
+                    precision: 0,
+                    callback: value => new Intl.NumberFormat('vi-VN').format(value) + ' đ'
+                }
+            }
+        },
+        plugins: {
+            legend: { display: false },
+            tooltip: {
+                callbacks: {
+                    label: context => new Intl.NumberFormat('vi-VN').format(context.raw) + ' đ'
+                }
+            }
+        }
     }
 });
 </script>
+{% endif %}
 {% endblock %}

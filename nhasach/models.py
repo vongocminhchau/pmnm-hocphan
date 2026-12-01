@@ -17,6 +17,7 @@ class Category(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(100), nullable=False, unique=True)
+    description = db.Column(db.Text, default="")               # Mô tả danh mục
 
     # Quan hệ 1-N với Book
     books = db.relationship("Book", back_populates="category",
@@ -50,6 +51,15 @@ class Book(db.Model):
 
     # Quan hệ 1-N với OrderItem
     order_items = db.relationship("OrderItem", back_populates="book")
+
+    @property
+    def image_url(self):
+        """Trả về đường dẫn ảnh hợp lệ cho cả ảnh upload và URL ngoài."""
+        if not self.image:
+            return ""
+        if self.image.startswith(("http://", "https://", "/")):
+            return self.image
+        return f"/static/img/books/{self.image}"
 
     def __repr__(self):
         return f"<Book {self.title}>"

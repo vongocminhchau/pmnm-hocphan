@@ -97,7 +97,7 @@
             <div class="border rounded p-3 text-center mb-2"
                  style="min-height: 200px; background: #f0f0f0;">
                 {% if book and book.image %}
-                <img src="{{ url_for('static', filename='img/books/' + book.image) }}"
+                <img src="{{ book.image_url }}"
                      class="img-fluid" style="max-height: 200px;">
                 {% else %}
                 <div class="text-muted py-5">
