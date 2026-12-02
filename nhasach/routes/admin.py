@@ -50,6 +50,13 @@ def delete_image(name, exclude_book_id=None):
 def dashboard():
     now = datetime.now()
     first_of_month = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    first_of_next_month = (first_of_month + timedelta(days=32)).replace(day=1)
+    completion_date = (
+        db.select(func.min(OrderStatusLog.changed_at))
+        .where(OrderStatusLog.order_id == Order.id,
+               OrderStatusLog.new_status == "Hoàn tất")
+        .scalar_subquery()
+    )
 
     total_books = db.session.scalar(db.select(func.count(Book.id))) or 0
 
@@ -59,7 +66,10 @@ def dashboard():
 
     monthly_revenue = db.session.scalar(
         db.select(func.coalesce(func.sum(OrderItem.unit_price * OrderItem.qty), 0))
-        .join(Order).where(Order.status == "Hoàn tất", Order.created_at >= first_of_month)
+        .join(Order)
+        .where(Order.status == "Hoàn tất",
+               func.coalesce(completion_date, Order.created_at) >= first_of_month,
+               func.coalesce(completion_date, Order.created_at) < first_of_next_month)
     ) or 0
 
     low_stock_count = db.session.scalar(
@@ -74,7 +84,7 @@ def dashboard():
         db.select(Book).where(Book.quantity <= 5).order_by(Book.quantity)
     ).scalars().all()
 
-    # Doanh thu được ghi nhận vào ngày đơn chuyển sang Hoàn tất
+    # Ưu tiên ngày chuyển sang Hoàn tất; đơn cũ thiếu lịch sử thì dùng ngày đặt.
     labels, data = [], []
     for i in range(6, -1, -1):
         day = (now - timedelta(days=i)).date()
@@ -83,10 +93,10 @@ def dashboard():
         d1 = d0 + timedelta(days=1)
         rev = db.session.scalar(
             db.select(func.coalesce(func.sum(OrderItem.unit_price * OrderItem.qty), 0))
-            .join(Order).join(OrderStatusLog)
-            .where(OrderStatusLog.new_status == "Hoàn tất",
-                   OrderStatusLog.changed_at >= d0,
-                   OrderStatusLog.changed_at < d1)
+            .join(Order)
+            .where(Order.status == "Hoàn tất",
+                   func.coalesce(completion_date, Order.created_at) >= d0,
+                   func.coalesce(completion_date, Order.created_at) < d1)
         ) or 0
         data.append(rev)
 

@@ -6,7 +6,7 @@
 
 <!-- ═══ 4 THẺ THỐNG KÊ ═══ -->
 <div class="row g-3 mb-4">
-    <div class="col-md-3">
+    <div class="col-6 col-md-3">
         <div class="card stat-card books">
             <div class="card-body">
                 <small class="text-muted">Đầu sách</small>
@@ -14,7 +14,7 @@
             </div>
         </div>
     </div>
-    <div class="col-md-3">
+    <div class="col-6 col-md-3">
         <div class="card stat-card pending">
             <div class="card-body">
                 <small class="text-muted">Đơn chờ xác nhận</small>
@@ -22,15 +22,15 @@
             </div>
         </div>
     </div>
-    <div class="col-md-3">
+    <div class="col-6 col-md-3">
         <div class="card stat-card revenue">
             <div class="card-body">
-                <small class="text-muted">Doanh thu tháng {{ now.month }}</small>
+                <small class="text-muted">Doanh thu T{{ now.month }}</small>
                 <h2 class="mb-0">{{ "{:,.0f}".format(monthly_revenue) }} đ</h2>
             </div>
         </div>
     </div>
-    <div class="col-md-3">
+    <div class="col-6 col-md-3">
         <div class="card stat-card low">
             <div class="card-body">
                 <small class="text-muted">Sắp hết hàng (≤ 5)</small>
